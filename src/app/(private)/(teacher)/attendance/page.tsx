@@ -101,6 +101,7 @@ const AttendancePage: React.FC = () => {
       students: students.data.map((d) => ({
         userId: d.id,
         status: d.attendance?.status || "Absent",
+        classId: selectedClass,
       })),
     }
 
@@ -230,7 +231,7 @@ const AttendancePage: React.FC = () => {
               )}
 
               <div className="mt-6 flex justify-end">
-                <Button onClick={handleSubmit}>Submit Attendance</Button>
+                <Button disabled={!students?.data?.length} onClick={handleSubmit}>Submit Attendance</Button>
               </div>
             </>
           ) : (

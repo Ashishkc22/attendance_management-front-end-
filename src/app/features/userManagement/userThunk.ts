@@ -1,11 +1,24 @@
 import { FetchStudentsResponse, Student, AddStudentPayload } from "./userTypes";
 
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { InviteUserPayload, InviteUserResponse,AttendancePayload } from "./userTypes";
+import {
+  InviteUserPayload,
+  InviteUserResponse,
+  AttendancePayload,
+} from "./userTypes";
 import axiosLib from "axios";
 import getAxiosBase from "@/lib/axios";
 
 const userManagementAxiosInstance = getAxiosBase({ url: "user_management" });
+
+interface AttendanceEntry {
+  id: string;
+  date: string;
+  status: "Present" | "Absent" | string;
+  class?: {
+    name: string;
+  } | null;
+}
 
 export const inviteUser = createAsyncThunk<
   InviteUserResponse, // return type
@@ -69,9 +82,21 @@ export const fetchDepartments = createAsyncThunk(
 
 export const fetchUsers = createAsyncThunk(
   "departments/fetchAllUsers",
-  async (_, { rejectWithValue }) => {
+  async (
+    payload: {
+      search?: string;
+      status?: string;
+    },
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await userManagementAxiosInstance.get("/api/v1/users");
+      console.log("payload",payload)
+      const response = await userManagementAxiosInstance.get("/api/v1/users", {
+        params: {
+          name: payload.search,
+          status: payload.status,
+        },
+      });
       return response.data.data;
     } catch (err: any) {
       return rejectWithValue(err.response?.data || err.message);
@@ -203,32 +228,40 @@ export const getClassAndStudentCount = createAsyncThunk<
 
 export const getStudentsAttendance = createAsyncThunk<
   any, // Adjust to your response type
-  { departmentId: string; date: string,search:string },
+  { departmentId: string; date: string; search: string },
   { rejectValue: { error: string } }
->("class/attendance", async ({ departmentId, date,search }, { rejectWithValue }) => {
-  try {
-    const response = await userManagementAxiosInstance.get(
-      `/api/v1/attendance/${departmentId}`,
-      {
-        params: {
-          date,
-          search
-        },
-      }
-    );
-    return response.data;
-  } catch (err: any) {
-    const message =
-      err.response?.data?.message || err.message || "Failed to delete student";
-    return rejectWithValue({ error: message });
+>(
+  "class/attendance",
+  async ({ departmentId, date, search }, { rejectWithValue }) => {
+    try {
+      const response = await userManagementAxiosInstance.get(
+        `/api/v1/attendance/${departmentId}`,
+        {
+          params: {
+            date,
+            search,
+          },
+        }
+      );
+      return response.data;
+    } catch (err: any) {
+      const message =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to delete student";
+      return rejectWithValue({ error: message });
+    }
   }
-});
+);
 
 export const markStudentAttendance = createAsyncThunk(
   "attendance/mark",
   async (payload: AttendancePayload, { rejectWithValue }) => {
     try {
-      const response = await userManagementAxiosInstance.post("/api/v1/attendance/mark", payload);
+      const response = await userManagementAxiosInstance.post(
+        "/api/v1/attendance/mark",
+        payload
+      );
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data || error.message);
@@ -236,3 +269,15 @@ export const markStudentAttendance = createAsyncThunk(
   }
 );
 
+export const getAttendance = createAsyncThunk(
+  "attendance/students",
+  async (payload: { start: string; end: string }) => {
+    // Sample attendance data
+    const attendanceData = await userManagementAxiosInstance.get<
+      AttendanceEntry[]
+    >("/api/v1/student/myAttendance", {
+      params: { startDate: payload.start, endDate: payload.end },
+    });
+    return attendanceData.data;
+  }
+);

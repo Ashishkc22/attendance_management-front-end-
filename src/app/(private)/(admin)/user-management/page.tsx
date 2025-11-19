@@ -75,101 +75,121 @@ const mockUsers: User[] = [
 
 export default function UsersPage() {
   const [search, setSearch] = useState("");
-  const [isDrawerOpen,setDrawer] = useState(false)
+  const [isDrawerOpen, setDrawer] = useState(false);
   const usersState = useSelector(usersSelector);
   const dispatch = useDispatch<AppDispatch>();
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const filteredUsers = useMemo(() => {
-    return mockUsers.filter((user) => {
-      const matchesSearch =
-        user.name.toLowerCase().includes(search.toLowerCase()) ||
-        user.email.toLowerCase().includes(search.toLowerCase());
+  // const filteredUsers = useMemo(() => {
+  //   mockUsers.filter((user) => {
+  //     const matchesSearch =
+  //       user.name.toLowerCase().includes(search.toLowerCase()) ||
+  //       user.email.toLowerCase().includes(search.toLowerCase());
 
-      const matchesStatus =
-        statusFilter === "All" || user.status === statusFilter;
+  //     const matchesStatus =
+  //       statusFilter === "All" || user.status === statusFilter;
 
-      return matchesSearch && matchesStatus;
-    });
-  }, [search, statusFilter]);
+  //     return matchesSearch && matchesStatus;
+  //   });
+  // }, [search, statusFilter]);
 
   const handleInvite = (email: string) => {
     console.log(`Invited user: ${email}`);
   };
 
   useEffect(() => {
-    dispatch(fetchUsers());
-  }, []);
+    const debounceTimer = setTimeout(() => {
+      dispatch(
+        fetchUsers({
+          search: search || undefined,
+          status: statusFilter === "All" ? undefined : statusFilter,
+        })
+      );
+    }, 500); // wait 500ms after user stops typing
+
+    return () => clearTimeout(debounceTimer); // cleanup on effect rerun
+  }, [search, statusFilter, dispatch]);
 
   return (
     <div>
-      {isDrawerOpen &&<NewUserDialog isOpen={isDrawerOpen} handleDialogClose={()=> setDrawer(false)}/>}
+      {isDrawerOpen && (
+        <NewUserDialog
+          isOpen={isDrawerOpen}
+          handleDialogClose={() => {
+            setDrawer(false);
+            fetchUsers({
+              search: search || undefined,
+              status: statusFilter === "All" ? undefined : statusFilter,
+            });
+          }}
+        />
+      )}
       <div className="p-6 space-y-6">
-      {/* Top section */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">User Management</h1>
-        <Button onClick={()=> setDrawer(!isDrawerOpen)}>
+        {/* Top section */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <h1 className="text-2xl font-semibold">User Management</h1>
+          <Button onClick={() => setDrawer(!isDrawerOpen)}>
             <UserPlus />
             Invite User
           </Button>
-      </div>
+        </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <Input
-          placeholder="Search by name or email"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-sm"
-        />
-        <Select
-          value={statusFilter}
-          onValueChange={(value) => setStatusFilter(value)}
-        >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filter by status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="All">All</SelectItem>
-            <SelectItem value="Active">Active</SelectItem>
-            <SelectItem value="Invited">Invited</SelectItem>
-            <SelectItem value="Inactive">Inactive</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+        {/* Filters */}
+        <div className="flex flex-col sm:flex-row gap-4">
+          <Input
+            placeholder="Search by name or email"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="max-w-sm"
+          />
+          <Select
+            value={statusFilter}
+            onValueChange={(value) => setStatusFilter(value)}
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All">All</SelectItem>
+              <SelectItem value="Active">Active</SelectItem>
+              {/* <SelectItem value="Invited">Invited</SelectItem> */}
+              <SelectItem value="Inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Created At</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {usersState?.data?.map((user) => (
-              <TableRow key={user.id}>
-                <TableCell>{user.name}</TableCell>
-                <TableCell>{user.email}</TableCell>
-                <TableCell>{user.role}</TableCell>
-                <TableCell>{user.status}</TableCell>
-                <TableCell className="text-right">{user.createdAt}</TableCell>
-              </TableRow>
-            ))}
-            {filteredUsers.length === 0 && (
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-6">
-                  No users found.
-                </TableCell>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Created At</TableHead>
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {usersState?.data?.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell>{user.name}</TableCell>
+                  <TableCell>{user.email}</TableCell>
+                  <TableCell>{user.role}</TableCell>
+                  <TableCell>{user.status}</TableCell>
+                  <TableCell className="text-right">{user.createdAt}</TableCell>
+                </TableRow>
+              ))}
+              {usersState?.data?.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-6">
+                    No users found.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   );

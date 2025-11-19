@@ -13,6 +13,7 @@ import {
   getClassAndStudentCount,
   getStudentsAttendance,
   markStudentAttendance,
+  getAttendance
 } from "./userThunk";
 import {
   InviteUserState,
@@ -24,6 +25,7 @@ import {
   ClassAndStudentCountState,
   AttendanceState,
   AttendancePayload,
+  StudentAttendanceState
 } from "./userTypes";
 
 interface StudentsState {
@@ -41,6 +43,7 @@ interface UserState {
   students: StudentsState;
   classAndStudentCount: ClassAndStudentCountState;
   attendance: AttendanceState;
+  studentAttendance: StudentAttendanceState
 }
 
 const initialState: UserState = {
@@ -95,6 +98,11 @@ const initialState: UserState = {
     error: null,
     data: [],
   },
+  studentAttendance: {
+    loading: false,
+    error: null,
+    data: [],
+  }
 };
 
 interface UserManagementState {
@@ -246,7 +254,21 @@ export const userSlice = createSlice({
       })
       .addCase(markStudentAttendance.pending, (state) => {})
       .addCase(markStudentAttendance.fulfilled, (state) => {})
-      .addCase(markStudentAttendance.rejected, (state, action) => {});
+      .addCase(markStudentAttendance.rejected, (state, action) => {})
+      .addCase(getAttendance.pending, (state) => {
+        state.studentAttendance.loading = true;
+        state.studentAttendance.error = null;
+      })
+      .addCase(getAttendance.fulfilled, (state,action) => {
+        state.studentAttendance.loading = false;
+        state.studentAttendance.error = null;
+        state.studentAttendance.data = action.payload;
+      })
+      .addCase(getAttendance.rejected, (state) => {
+        state.studentAttendance.loading = false;
+        state.studentAttendance.error = "Failed to fetch attendance data";
+        state.studentAttendance.data = [];
+      })
   },
 });
 

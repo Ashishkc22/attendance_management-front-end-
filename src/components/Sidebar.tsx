@@ -8,7 +8,8 @@ import {
   LayoutDashboard,
   Users,
   Pen,
-  PcCase
+  PcCase,
+  ListChecks
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,6 +48,14 @@ const teacherNav = [
       label: "attendance",
       href: "/attendance",
       icon: <Pen size={20} />,
+    }
+]
+
+const studentNav = [
+   {
+      label: "student",
+      href: "/student",
+      icon: <ListChecks size={20} />,
     }
 ]
 
@@ -89,6 +98,9 @@ export default function Sidebar() {
       }
       if(userRole === "TEACHER" || userDetails?.data?.role === "TEACHER"){
         setNavItems(teacherNav)
+      }
+      if(userRole === "STUDENT" || userDetails?.data?.role === "STUDENT"){
+        setNavItems(studentNav)
       }
     }
   }, [userDetails]);

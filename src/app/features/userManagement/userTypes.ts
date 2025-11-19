@@ -168,6 +168,22 @@ export interface AttendanceState {
   error: string | null;
 }
 
+interface AttendanceEntry {
+  id: string;
+  date: string;
+  status: "Present" | "Absent" | string;
+  class?: {
+    name: string;
+  } | null;
+}
+
+
+export interface StudentAttendanceState {
+  data: Array<AttendanceEntry>;
+  loading: boolean;
+  error: string | null;
+}
+
 // types.ts (or wherever appropriate)
 export interface AttendancePayload {
   date: string; // e.g., '2023-10-04'

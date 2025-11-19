@@ -10,6 +10,22 @@ interface loginResponse {
   };
 }
 
+interface ForgotPasswordPayload {
+  email: string;
+}
+
+interface VerifyOtpPayload {
+  email: string;
+  otp: string;
+}
+
+interface ResetPasswordPayload {
+  email: string;
+  otp: string;
+  newPassword: string;
+  token:string | null;
+}
+
 const AuthAxiosInstance = getAxiosBase({url:"auth"});
 
 export const loginUser = createAsyncThunk<
@@ -66,3 +82,42 @@ export const resetPassword = createAsyncThunk<
     return thunkAPI.rejectWithValue("Failed to get accessToken.");
   }
 });
+
+// Send email to request OTP
+export const requestOtp = createAsyncThunk(
+  "auth/requestOtp",
+  async (payload: ForgotPasswordPayload, { rejectWithValue }) => {
+    try {
+      const response = await AuthAxiosInstance.post("api/v1/send-otp", payload);
+      return response.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response?.data?.message || "Failed to request OTP");
+    }
+  }
+);
+
+// Verify OTP
+export const verifyOtp = createAsyncThunk(
+  "auth/verifyOtp",
+  async (payload: VerifyOtpPayload, { rejectWithValue }) => {
+    try {
+      const response = await AuthAxiosInstance.post("api/v1/verify-otp", payload);
+      return response.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response.data);
+    }
+  }
+);
+
+// Reset Password
+export const forgotPassword = createAsyncThunk(
+  "auth/forgotPassword",
+  async (payload: ResetPasswordPayload, { rejectWithValue }) => {
+    try {
+      const response = await AuthAxiosInstance.post("api/v1/forgot-password", payload);
+      return response.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response.data);
+    }
+  }
+);

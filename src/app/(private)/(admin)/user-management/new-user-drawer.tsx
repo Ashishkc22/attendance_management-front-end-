@@ -70,7 +70,7 @@ export function NewUserDialog({ isOpen, handleDialogClose }: NewUserDialogProps)
     classIds: [],
   });
 
-  const handleChange = (
+  const handleChange = async(
     field: string,
     value: string | string[] | object[]
   ) => {
@@ -84,8 +84,14 @@ export function NewUserDialog({ isOpen, handleDialogClose }: NewUserDialogProps)
     }
   };
 
-  const handleSave = () => {
-    dispatch(inviteUser(formData));
+  const handleSave = async () => {
+    const user = await dispatch(inviteUser(formData));
+    if (inviteUser.fulfilled.match(user)) {
+        handleDialogClose()
+      }
+      // if(inviteUser.rejected.match(user)){
+      //   handleDialogClose()
+      // }
   };
 
   useEffect(() => {
